@@ -1,13 +1,16 @@
 # Lab 10 MNIST and NN
-import tensorflow as tf
+# [TF2-COMPAT] BEGIN
+# import tensorflow as tf
+import tensorflow.compat.v1 as tf
+from lab_compat import load_mnist
+tf.disable_v2_behavior()
+# [TF2-COMPAT] END
 import random
 # import matplotlib.pyplot as plt
 
-from tensorflow.examples.tutorials.mnist import input_data
-
 tf.set_random_seed(777)  # reproducibility
 
-mnist = input_data.read_data_sets("MNIST_data/", one_hot=True)
+mnist = load_mnist()  # [TF2-COMPAT]
 # Check out https://www.tensorflow.org/get_started/mnist/beginners for
 # more information about the mnist dataset
 

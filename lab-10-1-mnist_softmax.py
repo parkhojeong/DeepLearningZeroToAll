@@ -1,15 +1,18 @@
 # Lab 7 Learning rate and Evaluation
-import tensorflow as tf
+# [TF2-COMPAT] BEGIN
+# import tensorflow as tf
+import tensorflow.compat.v1 as tf
+from lab_compat import load_mnist
+tf.disable_v2_behavior()
+# [TF2-COMPAT] END
 import matplotlib.pyplot as plt
 import random
-
-from tensorflow.examples.tutorials.mnist import input_data
 
 tf.set_random_seed(777)  # reproducibility
 
 # Check out https://www.tensorflow.org/get_started/mnist/beginners for
 # more information about the mnist dataset
-mnist = input_data.read_data_sets("MNIST_data/", one_hot=True)
+mnist = load_mnist()  # [TF2-COMPAT]
 
 # input place holders
 X = tf.placeholder(tf.float32, [None, 784])

@@ -1,13 +1,16 @@
 # Lab 11 MNIST and Deep learning CNN
 # https://www.tensorflow.org/tutorials/layers
-import tensorflow as tf
+# [TF2-COMPAT] BEGIN
+# import tensorflow as tf
+import tensorflow.compat.v1 as tf
+from lab_compat import load_mnist, dropout
+tf.disable_v2_behavior()
+# [TF2-COMPAT] END
 import numpy as np
-
-from tensorflow.examples.tutorials.mnist import input_data
 
 tf.set_random_seed(777)  # reproducibility
 
-mnist = input_data.read_data_sets("MNIST_data/", one_hot=True)
+mnist = load_mnist()  # [TF2-COMPAT]
 # Check out https://www.tensorflow.org/get_started/mnist/beginners for
 # more information about the mnist dataset
 
@@ -37,40 +40,31 @@ class Model:
             X_img = tf.reshape(self.X, [-1, 28, 28, 1])
             self.Y = tf.placeholder(tf.float32, [None, 10])
 
+            # [TF2-COMPAT] BEGIN
             # Convolutional Layer #1
-            conv1 = tf.layers.conv2d(inputs=X_img, filters=32, kernel_size=[3, 3],
-                                     padding="SAME", activation=tf.nn.relu)
+            conv1 = tf.keras.layers.Conv2D(filters=32, kernel_size=[3, 3], padding="same", activation=tf.nn.relu)(X_img)
             # Pooling Layer #1
-            pool1 = tf.layers.max_pooling2d(inputs=conv1, pool_size=[2, 2],
-                                            padding="SAME", strides=2)
-            dropout1 = tf.layers.dropout(inputs=pool1,
-                                         rate=0.3, training=self.training)
+            pool1 = tf.keras.layers.MaxPooling2D(pool_size=[2, 2], padding="same", strides=2)(conv1)
+            dropout1 = dropout(pool1, rate=0.3, training=self.training)
 
             # Convolutional Layer #2 and Pooling Layer #2
-            conv2 = tf.layers.conv2d(inputs=dropout1, filters=64, kernel_size=[3, 3],
-                                     padding="SAME", activation=tf.nn.relu)
-            pool2 = tf.layers.max_pooling2d(inputs=conv2, pool_size=[2, 2],
-                                            padding="SAME", strides=2)
-            dropout2 = tf.layers.dropout(inputs=pool2,
-                                         rate=0.3, training=self.training)
+            conv2 = tf.keras.layers.Conv2D(filters=64, kernel_size=[3, 3], padding="same", activation=tf.nn.relu)(dropout1)
+            pool2 = tf.keras.layers.MaxPooling2D(pool_size=[2, 2], padding="same", strides=2)(conv2)
+            dropout2 = dropout(pool2, rate=0.3, training=self.training)
 
             # Convolutional Layer #3 and Pooling Layer #3
-            conv3 = tf.layers.conv2d(inputs=dropout2, filters=128, kernel_size=[3, 3],
-                                     padding="SAME", activation=tf.nn.relu)
-            pool3 = tf.layers.max_pooling2d(inputs=conv3, pool_size=[2, 2],
-                                            padding="SAME", strides=2)
-            dropout3 = tf.layers.dropout(inputs=pool3,
-                                         rate=0.3, training=self.training)
+            conv3 = tf.keras.layers.Conv2D(filters=128, kernel_size=[3, 3], padding="same", activation=tf.nn.relu)(dropout2)
+            pool3 = tf.keras.layers.MaxPooling2D(pool_size=[2, 2], padding="same", strides=2)(conv3)
+            dropout3 = dropout(pool3, rate=0.3, training=self.training)
 
             # Dense Layer with Relu
             flat = tf.reshape(dropout3, [-1, 128 * 4 * 4])
-            dense4 = tf.layers.dense(inputs=flat,
-                                     units=625, activation=tf.nn.relu)
-            dropout4 = tf.layers.dropout(inputs=dense4,
-                                         rate=0.5, training=self.training)
+            dense4 = tf.keras.layers.Dense(units=625, activation=tf.nn.relu)(flat)
+            dropout4 = dropout(dense4, rate=0.5, training=self.training)
 
             # Logits (no activation) Layer: L5 Final FC 625 inputs -> 10 outputs
-            self.logits = tf.layers.dense(inputs=dropout4, units=10)
+            self.logits = tf.keras.layers.Dense(units=10)(dropout4)
+            # [TF2-COMPAT] END
 
         # define cost/loss & optimizer
         self.cost = tf.reduce_mean(tf.nn.softmax_cross_entropy_with_logits(

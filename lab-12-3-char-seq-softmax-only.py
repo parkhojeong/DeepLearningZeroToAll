@@ -1,5 +1,10 @@
 # Lab 12 Character Sequence Softmax only
-import tensorflow as tf
+# [TF2-COMPAT] BEGIN
+# import tensorflow as tf
+import tensorflow.compat.v1 as tf
+from lab_compat import sequence_loss as weighted_sequence_loss
+tf.disable_v2_behavior()
+# [TF2-COMPAT] END
 import numpy as np
 tf.set_random_seed(777)  # reproducibility
 
@@ -36,8 +41,10 @@ outputs = tf.reshape(outputs, [batch_size, sequence_length, num_classes])
 weights = tf.ones([batch_size, sequence_length])
 
 # Compute sequence cost/loss
-sequence_loss = tf.contrib.seq2seq.sequence_loss(
+# [TF2-COMPAT] BEGIN
+sequence_loss = weighted_sequence_loss(
     logits=outputs, targets=Y, weights=weights)
+# [TF2-COMPAT] END
 loss = tf.reduce_mean(sequence_loss)  # mean all sequence loss
 train = tf.train.AdamOptimizer(learning_rate=learning_rate).minimize(loss)
 

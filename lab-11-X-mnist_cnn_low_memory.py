@@ -1,13 +1,16 @@
 # Lab 10 MNIST and Deep learning CNN
-import tensorflow as tf
+# [TF2-COMPAT] BEGIN
+# import tensorflow as tf
+import tensorflow.compat.v1 as tf
+from lab_compat import load_mnist
+tf.disable_v2_behavior()
+# [TF2-COMPAT] END
 import random
 # import matplotlib.pyplot as plt
 
-from tensorflow.examples.tutorials.mnist import input_data
-
 tf.set_random_seed(777)  # reproducibility
 
-mnist = input_data.read_data_sets("MNIST_data/", one_hot=True)
+mnist = load_mnist()  # [TF2-COMPAT]
 # Check out https://www.tensorflow.org/get_started/mnist/beginners for
 # more information about the mnist dataset
 
@@ -77,7 +80,7 @@ Tensor("Reshape_1:0", shape=(?, 2048), dtype=float32)
 
 # L4 FC 4x4x128 inputs -> 625 outputs
 W4 = tf.get_variable("W4", shape=[128 * 4 * 4, 625],
-                     initializer=tf.contrib.layers.xavier_initializer())
+                     initializer=tf.glorot_uniform_initializer())  # [TF2-COMPAT]
 b4 = tf.Variable(tf.random_normal([625]))
 L4 = tf.nn.relu(tf.matmul(L3, W4) + b4)
 L4 = tf.nn.dropout(L4, keep_prob=keep_prob)
@@ -88,7 +91,7 @@ Tensor("dropout_3/mul:0", shape=(?, 625), dtype=float32)
 
 # L5 Final FC 625 inputs -> 10 outputs
 W5 = tf.get_variable("W5", shape=[625, 10],
-                     initializer=tf.contrib.layers.xavier_initializer())
+                     initializer=tf.glorot_uniform_initializer())  # [TF2-COMPAT]
 b5 = tf.Variable(tf.random_normal([10]))
 hypothesis = tf.matmul(L4, W5) + b5
 '''

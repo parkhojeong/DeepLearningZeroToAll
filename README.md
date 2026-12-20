@@ -26,6 +26,23 @@ We welcome your comments on slides.
 * lab-XX-X-[name].py: TensorFlow lab code
 * mxlab-XX-X-[name].py: MXNet lab code
 
+<!-- [CUSTOM] BEGIN -->
+## [CUSTOM] uv 설정 및 실행
+
+저장소 루트에서 실행합니다. 가상환경은 따로 활성화할 필요가 없습니다.
+
+```bash
+brew install uv  # macOS에서 uv가 없을 때만
+uv venv --python 3.12  # .venv가 없을 때만
+uv pip install -r requirements.txt
+uv run python lab-02-1-linear_regression.py
+
+# Jupyter 노트북 (선택)
+uv pip install jupyterlab ipykernel
+uv run jupyter lab
+```
+<!-- [CUSTOM] END -->
+
 ## Install requirements
 ```bash
 pip install -r requirements.txt

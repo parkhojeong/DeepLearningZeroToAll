@@ -1,5 +1,9 @@
 # From https://www.tensorflow.org/get_started/get_started
-import tensorflow as tf
+# [TF2-COMPAT] BEGIN
+# import tensorflow as tf
+import tensorflow.compat.v1 as tf
+tf.disable_v2_behavior()
+# [TF2-COMPAT] END
 
 # training data
 x_train = [1, 2, 3, 4]

@@ -1,7 +1,12 @@
 '''
 This script shows how to predict stock prices using a basic RNN
 '''
-import tensorflow as tf
+# [TF2-COMPAT] BEGIN
+# import tensorflow as tf
+import tensorflow.compat.v1 as tf
+import lab_rnn as rnn
+tf.disable_v2_behavior()
+# [TF2-COMPAT] END
 import numpy as np
 import matplotlib
 import os
@@ -82,11 +87,14 @@ X = tf.placeholder(tf.float32, [None, seq_length, data_dim])
 Y = tf.placeholder(tf.float32, [None, 1])
 
 # build a LSTM network
-cell = tf.contrib.rnn.BasicLSTMCell(
+# [TF2-COMPAT] BEGIN
+cell = rnn.BasicLSTMCell(
     num_units=hidden_dim, state_is_tuple=True, activation=tf.tanh)
+# [TF2-COMPAT] END
 outputs, _states = tf.nn.dynamic_rnn(cell, X, dtype=tf.float32)
-Y_pred = tf.contrib.layers.fully_connected(
-    outputs[:, -1], output_dim, activation_fn=None)  # We use the last cell's output
+# [TF2-COMPAT] BEGIN
+Y_pred = tf.keras.layers.Dense(output_dim)(outputs[:, -1])  # We use the last cell's output
+# [TF2-COMPAT] END
 
 # cost/loss
 loss = tf.reduce_sum(tf.square(Y_pred - Y))  # sum of the squares

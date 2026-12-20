@@ -1,14 +1,17 @@
 # Lab 13 Saver and Restore
-import tensorflow as tf
+# [TF2-COMPAT] BEGIN
+# import tensorflow as tf
+import tensorflow.compat.v1 as tf
+from lab_compat import load_mnist
+tf.disable_v2_behavior()
+# [TF2-COMPAT] END
 import random
 # import matplotlib.pyplot as plt
 import os
 
-from tensorflow.examples.tutorials.mnist import input_data
-
 tf.set_random_seed(777)  # reproducibility
 
-mnist = input_data.read_data_sets("MNIST_data/", one_hot=True)
+mnist = load_mnist()  # [TF2-COMPAT]
 # Check out https://www.tensorflow.org/get_started/mnist/beginners for
 # more information about the mnist dataset
 
@@ -35,7 +38,7 @@ keep_prob = tf.placeholder(tf.float32)
 # http://stackoverflow.com/questions/33640581/how-to-do-xavier-initialization-on-tensorflow
 with tf.variable_scope('layer1'):
     W1 = tf.get_variable("W", shape=[784, 512],
-                         initializer=tf.contrib.layers.xavier_initializer())
+                         initializer=tf.glorot_uniform_initializer())  # [TF2-COMPAT]
     b1 = tf.Variable(tf.random_normal([512]))
     L1 = tf.nn.relu(tf.matmul(X, W1) + b1)
     L1 = tf.nn.dropout(L1, keep_prob=keep_prob)
@@ -47,7 +50,7 @@ with tf.variable_scope('layer1'):
 
 with tf.variable_scope('layer2'):
     W2 = tf.get_variable("W", shape=[512, 512],
-                         initializer=tf.contrib.layers.xavier_initializer())
+                         initializer=tf.glorot_uniform_initializer())  # [TF2-COMPAT]
     b2 = tf.Variable(tf.random_normal([512]))
     L2 = tf.nn.relu(tf.matmul(L1, W2) + b2)
     L2 = tf.nn.dropout(L2, keep_prob=keep_prob)
@@ -58,7 +61,7 @@ with tf.variable_scope('layer2'):
 
 with tf.variable_scope('layer3'):
     W3 = tf.get_variable("W", shape=[512, 512],
-                         initializer=tf.contrib.layers.xavier_initializer())
+                         initializer=tf.glorot_uniform_initializer())  # [TF2-COMPAT]
     b3 = tf.Variable(tf.random_normal([512]))
     L3 = tf.nn.relu(tf.matmul(L2, W3) + b3)
     L3 = tf.nn.dropout(L3, keep_prob=keep_prob)
@@ -69,7 +72,7 @@ with tf.variable_scope('layer3'):
 
 with tf.variable_scope('layer4'):
     W4 = tf.get_variable("W", shape=[512, 512],
-                         initializer=tf.contrib.layers.xavier_initializer())
+                         initializer=tf.glorot_uniform_initializer())  # [TF2-COMPAT]
     b4 = tf.Variable(tf.random_normal([512]))
     L4 = tf.nn.relu(tf.matmul(L3, W4) + b4)
     L4 = tf.nn.dropout(L4, keep_prob=keep_prob)
@@ -80,7 +83,7 @@ with tf.variable_scope('layer4'):
 
 with tf.variable_scope('layer5'):
     W5 = tf.get_variable("W", shape=[512, 10],
-                         initializer=tf.contrib.layers.xavier_initializer())
+                         initializer=tf.glorot_uniform_initializer())  # [TF2-COMPAT]
     b5 = tf.Variable(tf.random_normal([10]))
     hypothesis = tf.matmul(L4, W5) + b5
 

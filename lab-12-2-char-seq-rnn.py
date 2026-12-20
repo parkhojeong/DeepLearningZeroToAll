@@ -1,5 +1,11 @@
 # Lab 12 Character Sequence RNN
-import tensorflow as tf
+# [TF2-COMPAT] BEGIN
+# import tensorflow as tf
+import tensorflow.compat.v1 as tf
+import lab_rnn as rnn
+from lab_compat import sequence_loss as weighted_sequence_loss
+tf.disable_v2_behavior()
+# [TF2-COMPAT] END
 import numpy as np
 tf.set_random_seed(777)  # reproducibility
 
@@ -23,22 +29,26 @@ X = tf.placeholder(tf.int32, [None, sequence_length])  # X data
 Y = tf.placeholder(tf.int32, [None, sequence_length])  # Y label
 
 x_one_hot = tf.one_hot(X, num_classes)  # one hot: 1 -> 0 1 0 0 0 0 0 0 0 0
-cell = tf.contrib.rnn.BasicLSTMCell(
+# [TF2-COMPAT] BEGIN
+cell = rnn.BasicLSTMCell(
     num_units=hidden_size, state_is_tuple=True)
+# [TF2-COMPAT] END
 initial_state = cell.zero_state(batch_size, tf.float32)
 outputs, _states = tf.nn.dynamic_rnn(
     cell, x_one_hot, initial_state=initial_state, dtype=tf.float32)
 
 # FC layer
 X_for_fc = tf.reshape(outputs, [-1, hidden_size])
-outputs = tf.contrib.layers.fully_connected(X_for_fc, num_classes, activation_fn=None)
+outputs = tf.keras.layers.Dense(num_classes)(X_for_fc)  # [TF2-COMPAT]
 
 # reshape out for sequence_loss
 outputs = tf.reshape(outputs, [batch_size, sequence_length, num_classes])
 
 weights = tf.ones([batch_size, sequence_length])
-sequence_loss = tf.contrib.seq2seq.sequence_loss(
+# [TF2-COMPAT] BEGIN
+sequence_loss = weighted_sequence_loss(
     logits=outputs, targets=Y, weights=weights)
+# [TF2-COMPAT] END
 loss = tf.reduce_mean(sequence_loss)
 train = tf.train.AdamOptimizer(learning_rate=learning_rate).minimize(loss)
 

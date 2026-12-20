@@ -1,5 +1,9 @@
 # Lab 3 Minimizing Cost
-import tensorflow as tf
+# [TF2-COMPAT] BEGIN
+# import tensorflow as tf
+import tensorflow.compat.v1 as tf
+tf.disable_v2_behavior()
+# [TF2-COMPAT] END
 import matplotlib.pyplot as plt
 
 X = [1, 2, 3]

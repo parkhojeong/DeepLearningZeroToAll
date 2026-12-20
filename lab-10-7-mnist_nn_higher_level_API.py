@@ -1,15 +1,16 @@
 # Lab 10 MNIST and High-level TF API
-from tensorflow.contrib.layers import fully_connected, batch_norm, dropout
-from tensorflow.contrib.framework import arg_scope
-import tensorflow as tf
+# [TF2-COMPAT] BEGIN
+# import tensorflow as tf
+import tensorflow.compat.v1 as tf
+from lab_compat import load_mnist, batch_normalization, dropout
+tf.disable_v2_behavior()
+# [TF2-COMPAT] END
 import random
 # import matplotlib.pyplot as plt
 
-from tensorflow.examples.tutorials.mnist import input_data
-
 tf.set_random_seed(777)  # reproducibility
 
-mnist = input_data.read_data_sets("MNIST_data/", one_hot=True)
+mnist = load_mnist()  # [TF2-COMPAT]
 # Check out https://www.tensorflow.org/get_started/mnist/beginners for
 # more information about the mnist dataset
 
@@ -28,37 +29,27 @@ train_mode = tf.placeholder(tf.bool, name='train_mode')
 hidden_output_size = 512
 final_output_size = 10
 
-xavier_init = tf.contrib.layers.xavier_initializer()
-bn_params = {
-    'is_training': train_mode,
-    'decay': 0.9,
-    'updates_collections': None
-}
+# [TF2-COMPAT] BEGIN
+def normalized_dense(inputs, units, name):
+    with tf.variable_scope(name):
+        linear = tf.keras.layers.Dense(units, use_bias=False)(inputs)
+        return batch_normalization(linear, train_mode, decay=0.9)
 
-# We can build short code using 'arg_scope' to avoid duplicate code
-# same function with different arguments
-with arg_scope([fully_connected],
-               activation_fn=tf.nn.relu,
-               weights_initializer=xavier_init,
-               biases_initializer=None,
-               normalizer_fn=batch_norm,
-               normalizer_params=bn_params
-               ):
-    hidden_layer1 = fully_connected(X, hidden_output_size, scope="h1")
-    h1_drop = dropout(hidden_layer1, keep_prob, is_training=train_mode)
-    hidden_layer2 = fully_connected(h1_drop, hidden_output_size, scope="h2")
-    h2_drop = dropout(hidden_layer2, keep_prob, is_training=train_mode)
-    hidden_layer3 = fully_connected(h2_drop, hidden_output_size, scope="h3")
-    h3_drop = dropout(hidden_layer3, keep_prob, is_training=train_mode)
-    hidden_layer4 = fully_connected(h3_drop, hidden_output_size, scope="h4")
-    h4_drop = dropout(hidden_layer4, keep_prob, is_training=train_mode)
-    hypothesis = fully_connected(h4_drop, final_output_size, activation_fn=None, scope="hypothesis")
 
+hidden = X
+for i in range(1, 5):
+    hidden = tf.nn.relu(normalized_dense(hidden, hidden_output_size, f"h{i}"))
+    hidden = dropout(hidden, rate=1 - keep_prob, training=train_mode)
+hypothesis = normalized_dense(hidden, final_output_size, "hypothesis")
+# [TF2-COMPAT] END
 
 # define cost/loss & optimizer
 cost = tf.reduce_mean(tf.nn.softmax_cross_entropy_with_logits(
     logits=hypothesis, labels=Y))
-optimizer = tf.train.AdamOptimizer(learning_rate=learning_rate).minimize(cost)
+# [TF2-COMPAT] BEGIN
+with tf.control_dependencies(tf.get_collection(tf.GraphKeys.UPDATE_OPS)):
+    optimizer = tf.train.AdamOptimizer(learning_rate=learning_rate).minimize(cost)
+# [TF2-COMPAT] END
 
 # initialize
 sess = tf.Session()

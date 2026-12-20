@@ -1,7 +1,11 @@
 # http://blog.aloni.org/posts/backprop-with-tensorflow/
 # https://medium.com/@karpathy/yes-you-should-understand-backprop-e2f06eab496b#.b3rvzhx89
 # WIP
-import tensorflow as tf
+# [TF2-COMPAT] BEGIN
+# import tensorflow as tf
+import tensorflow.compat.v1 as tf
+tf.disable_v2_behavior()
+# [TF2-COMPAT] END
 
 tf.set_random_seed(777)  # reproducibility
 

@@ -1,8 +1,13 @@
 from __future__ import print_function
 
-import tensorflow as tf
+# [TF2-COMPAT] BEGIN
+# import tensorflow as tf
+import tensorflow.compat.v1 as tf
+import lab_rnn as rnn
+from lab_compat import sequence_loss as weighted_sequence_loss
+tf.disable_v2_behavior()
+# [TF2-COMPAT] END
 import numpy as np
-from tensorflow.contrib import rnn
 
 tf.set_random_seed(777)  # reproducibility
 
@@ -54,7 +59,7 @@ outputs, _states = tf.nn.dynamic_rnn(multi_cells, X_one_hot, dtype=tf.float32)
 
 # FC layer
 X_for_fc = tf.reshape(outputs, [-1, hidden_size])
-outputs = tf.contrib.layers.fully_connected(X_for_fc, num_classes, activation_fn=None)
+outputs = tf.keras.layers.Dense(num_classes)(X_for_fc)  # [TF2-COMPAT]
 
 # reshape out for sequence_loss
 outputs = tf.reshape(outputs, [batch_size, sequence_length, num_classes])
@@ -62,8 +67,10 @@ outputs = tf.reshape(outputs, [batch_size, sequence_length, num_classes])
 # All weights are 1 (equal weights)
 weights = tf.ones([batch_size, sequence_length])
 
-sequence_loss = tf.contrib.seq2seq.sequence_loss(
+# [TF2-COMPAT] BEGIN
+sequence_loss = weighted_sequence_loss(
     logits=outputs, targets=Y, weights=weights)
+# [TF2-COMPAT] END
 mean_loss = tf.reduce_mean(sequence_loss)
 train_op = tf.train.AdamOptimizer(learning_rate=learning_rate).minimize(mean_loss)
 
@@ -81,7 +88,7 @@ for i in range(500):
 results = sess.run(outputs, feed_dict={X: dataX})
 for j, result in enumerate(results):
     index = np.argmax(result, axis=1)
-    if j is 0:  # print all for the first result to make a sentence
+    if j == 0:  # print all for the first result to make a sentence
         print(''.join([char_set[t] for t in index]), end='')
     else:
         print(char_set[index[-1]], end='')

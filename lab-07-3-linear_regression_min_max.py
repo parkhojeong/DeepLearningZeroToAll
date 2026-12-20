@@ -1,4 +1,8 @@
-import tensorflow as tf
+# [TF2-COMPAT] BEGIN
+# import tensorflow as tf
+import tensorflow.compat.v1 as tf
+tf.disable_v2_behavior()
+# [TF2-COMPAT] END
 import numpy as np
 tf.set_random_seed(777)  # for reproducibility
 
